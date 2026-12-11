@@ -5,7 +5,9 @@ module ActiveStorageClamav
   # recording a status, or after recording "pending" but before queuing the job.
   # Until then the download guard refuses them. Schedule it, e.g. hourly.
   class SweepJob < ActiveJob::Base
-    queue_as { ActiveStorageClamav.queue }
+    # Not the scan queue: under a backlog the sweep would wait behind the very
+    # scans it is meant to recover.
+    queue_as :default
 
     # Matched as text, so it works on any database, and because Postgres refuses
     # to parse JSON holding a \u0000 escape, which an audio file's tags can put

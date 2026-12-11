@@ -72,7 +72,7 @@ ActiveStorageClamav.configure do |config|
   config.max_files = 1_000
   config.max_recursion = 10
 
-  config.queue = :virus_scan         # give scans their own worker so a backlog can't stall mail
+  config.queue = :virus_scan         # for scans; give it its own worker so a backlog can't stall mail
   config.sweep_grace_period = 1.hour # how old a pending upload must be before the sweep re-queues it
 
   # Runs once a file is clean, e.g. to generate the variants it was too risky to make before.
