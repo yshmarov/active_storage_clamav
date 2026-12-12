@@ -8,15 +8,14 @@ Gem::Specification.new do |spec|
   spec.authors = ["Yaroslav Shmarov"]
   spec.email = ["yashm@outlook.com"]
 
-  spec.summary = "Scan Active Storage uploads with ClamAV, and refuse to serve them until they come back clean."
+  spec.summary = "Scan Rails uploads with ClamAV before Active Storage serves them."
   spec.description = <<~DESCRIPTION
-    Background malware scanning for Active Storage. Each upload is marked
-    pending, scanned with ClamAV in a job and served only once it comes back
-    clean; infected files are purged. Fails closed: a scanner outage leaves the
-    file pending and a scan that ends without a verdict marks it failed, never
-    clean. Runs ClamAV without a shell, with a hard deadline that kills the
-    whole process group and bounded resource limits. In production at
-    EthicsPortal.
+    Add background malware scanning to selected Active Storage attachments.
+    The Rails download guard blocks those files until ClamAV returns a clean
+    result. Active Job handles scanning, signature refreshes, and recovery of
+    missed jobs. Malware detections purge attachments, while scanner outages
+    leave files pending for retry. The host app runs ClamAV on its own workers.
+    Extracted from EthicsPortal's upload pipeline.
   DESCRIPTION
   spec.homepage = "https://github.com/yshmarov/active_storage_clamav"
   spec.license = "MIT"
@@ -29,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files = Dir["app/**/*", "lib/**/*", "CHANGELOG.md", "MIT-LICENSE", "README.md"]
+  spec.files = Dir["app/**/*", "lib/**/*", "CHANGELOG.md", "MIT-LICENSE", "README.md", "SECURITY.md"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "activejob", ">= 7.2", "< 9"
