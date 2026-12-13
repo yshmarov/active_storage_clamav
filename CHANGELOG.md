@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## [1.0.0](https://rubygems.org/gems/active_storage_clamav/versions/1.0.0)
 
+- First stable release, with the same API as 0.1.0. From now on, a breaking
+  change comes only in a major version.
 - Document worker setup, scan outcomes, download coverage, and private vulnerability reporting.
 
 ## [0.1.0](https://rubygems.org/gems/active_storage_clamav/versions/0.1.0)
