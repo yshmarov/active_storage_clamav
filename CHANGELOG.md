@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1](https://rubygems.org/gems/active_storage_clamav/versions/1.0.1)
+
+- Variants and previews of a pending or failed file are no longer generated.
+  Rails generated them before the guard ran, so the response was a 403 but the
+  image or PDF library had already opened the file.
+
 ## [1.0.0](https://rubygems.org/gems/active_storage_clamav/versions/1.0.0)
 
 - First stable release, with the same API as 0.1.0. From now on, a breaking

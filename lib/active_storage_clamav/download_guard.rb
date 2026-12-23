@@ -7,6 +7,9 @@ module ActiveStorageClamav
 
     included do
       before_action :reject_unscanned_blob
+      # Rails generates the variant in this callback; declaring it again moves
+      # it behind the guard.
+      before_action :set_representation if private_method_defined?(:set_representation)
     end
 
     private

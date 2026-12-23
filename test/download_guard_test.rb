@@ -35,6 +35,33 @@ class DownloadGuardTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "refuses a variant before generating it, until the file is clean" do
+    image = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("image"), filename: "a.png",
+                                                   content_type: "image/png", identify: false)
+    ActiveStorage::Attachment.create!(record: @report, name: "files", blob: image)
+    variant = image.variant(resize_to_limit: [10, 10])
+    paths = [rails_blob_representation_path(image.signed_id, variant.variation.key, image.filename),
+             rails_blob_representation_proxy_path(image.signed_id, variant.variation.key, image.filename)]
+
+    downloads = []
+    ActiveSupport::Notifications.subscribed(->(*, payload) { downloads << payload[:key] },
+                                            /download.*\.active_storage/) do
+      paths.each do |path|
+        get path
+
+        assert_response :forbidden
+      end
+    end
+
+    assert_empty downloads
+
+    ActiveStorageClamav.update_scan_status!(image, "clean")
+    image.service.upload(variant.key, StringIO.new("resized"))
+    get paths.first
+
+    assert_response :redirect
+  end
+
   test "serves files nothing scans" do
     user = User.create!
     user.avatar.attach(io: StringIO.new("hello"), filename: "a.txt", content_type: "text/plain")
