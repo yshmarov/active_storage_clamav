@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.2](https://rubygems.org/gems/active_storage_clamav/versions/1.0.2)
+
+- Documentation only. The README now warns that existing uploads return 403
+  until they are scanned, and shows a rollout in two deploys that avoids it.
+
 ## [1.0.1](https://rubygems.org/gems/active_storage_clamav/versions/1.0.1)
 
 - Variants and previews of a pending or failed file are no longer generated.
