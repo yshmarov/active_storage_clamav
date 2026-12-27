@@ -42,6 +42,27 @@ maintenance jobs. On the worker, use
 `bin/rails runner 'puts ActiveStorageClamav.scanner.available?'` to check that
 the default scanner can find the executable and a signature database.
 
+For a full setup with Docker, Kamal, and Solid Queue or GoodJob, see
+[Virus scanning for Active Storage](https://blog.superails.com/active-storage-clamav-kamal).
+
+### If your app already has uploads
+
+A file with no recorded scan status counts as pending. Once you opt in an
+attachment, **its existing files return 403 until they are scanned**. Roll out
+in two deploys:
+
+1. Set `config.guard_downloads = false` in the initializer and deploy. Files are
+   scanned and nothing is blocked yet. The scheduled sweep queues the existing
+   files.
+2. When no file is pending, remove that line and deploy again. To count them:
+
+   ```ruby
+   ActiveStorage::Attachment.where(record_type: "Submission", name: "documents")
+     .includes(:blob).to_a.count { |file| ActiveStorageClamav.scan_status(file.blob) == "pending" }
+   ```
+
+Infected files are deleted in both steps, including existing ones.
+
 ## What happens to an upload
 
 | State | Download through Active Storage | What happens next |
